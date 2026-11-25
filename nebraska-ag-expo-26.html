@@ -103,7 +103,30 @@
           padding: 12px 32px;
         }
       }
-    </style>
+  
+    /* Dealer search combobox */
+    .combo { position: relative; }
+    .combo input[type="text"] { padding-right: 36px; }
+    .combo .combo-toggle {
+      position: absolute; right: 1px; top: 1px; bottom: 1px; width: 34px;
+      border: none; background: transparent; cursor: pointer; font-size: 12px; color: #555;
+    }
+    .combo-list {
+      display: none; position: absolute; z-index: 20; left: 0; right: 0; top: 100%;
+      max-height: 260px; overflow-y: auto; margin: 2px 0 0; padding: 0; list-style: none;
+      background: #fff; border: 1px solid #ccc; border-radius: 4px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+    .combo.open .combo-list { display: block; }
+    .combo-list li { padding: 10px; font-size: 15px; cursor: pointer; }
+    .combo-list li .city { color: #777; font-size: 13px; }
+    .combo-list li.active, .combo-list li:hover { background: #eef3dc; }
+    .combo-list li.no-pref { font-weight: bold; border-bottom: 1px solid #eee; }
+    .combo-list li.empty { color: #777; cursor: default; background: none; }
+    .field input[type="number"] {
+      width: 100%; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 4px;
+    }
+  </style>
   </head>
   <body>
     <div class="lead-form-wrap">
@@ -120,8 +143,7 @@
           value="https://innerplant.com/thank-you/"
         />
         <input type="hidden" name="lead_source" id="lead_source" value="Display 2026">
-        <!-- [Enter a real Salesforce Account Id for the value] -->
-        <!-- Current value is for testing purposes -->
+        <!-- Referring Partner Name: filled with the chosen dealer's Salesforce Account Id by the dealer search below; blank = no preference -->
         <input type="hidden" name="00NPY00000YFPQk" id="00NPY00000YFPQk" value="">
         <!-- Lead Source Detail -->
         <input type="hidden" name="00NPY00000YFPQj" id="00NPY00000YFPQj" value="Nebraska Ag Expo 26">
@@ -205,6 +227,36 @@
           </div>
         </div>
 
+
+        <!-- Preferred dealer: maps to Referring Partner Name (00NPY00000YFPQk) with the Salesforce Account Id -->
+        <div class="field">
+          <label for="dealer-search">Preferred Dealer or Retailer</label>
+          <div class="combo" id="dealer-combo">
+            <input id="dealer-search" type="text" autocomplete="off" role="combobox"
+              aria-expanded="false" aria-controls="dealer-list" aria-autocomplete="list"
+              placeholder="Search by name or town" value="No preference" />
+            <button type="button" class="combo-toggle" tabindex="-1" aria-label="Show all dealers">&#9660;</button>
+            <ul class="combo-list" id="dealer-list" role="listbox"></ul>
+          </div>
+          <span class="help-text">Type to search Nebraska dealers and retailers, or leave as "No preference".</span>
+        </div>
+
+        <!-- Corn Add-On (Corn_Add_On__c) -->
+        <div class="field-row">
+          <div class="field">
+            <label for="00NPY00000dPVN8" class="required">Add corn to your enrollment?</label>
+            <select id="00NPY00000dPVN8" name="00NPY00000dPVN8" title="Corn Add-On" required>
+              <option value="Yes" selected>Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <!-- Acres to Enroll (Acres_to_Enroll__c) -->
+          <div class="field">
+            <label for="00NPY00000dPn0g" class="required">Number of acres to enroll</label>
+            <input id="00NPY00000dPn0g" name="00NPY00000dPn0g" type="number" min="1" step="1" inputmode="numeric" required />
+          </div>
+        </div>
+
         <div class="field">
           <label for="00NKj00000QxVjS">Tell us about your role</label>
           <select id="00NKj00000QxVjS" name="00NKj00000QxVjS" title="Type">
@@ -228,5 +280,89 @@
         <input class="submit-btn" type="submit" name="submit" value="Submit" />
       </form>
     </div>
+
+    <script>
+      (function () {
+        var DEALERS = [{"n":"81-20 (randolf)- CVA","c":"Randolph","id":"001PY00000YZSkNYAX"},{"n":"Abel Inc","c":"Columbus","id":"001PY00001fRdDmYAK"},{"n":"Acre Edge Agronomics LLC","c":"Dodge","id":"001PY00001feS8nYAE"},{"n":"Ainsworth East Agronomy - CVA","c":"Ainsworth","id":"001PY00000YZV0oYAH"},{"n":"Benedict - CVA","c":"Benedict","id":"001PY00000YTb8nYAD"},{"n":"Bloomfield - CVA","c":"Bloomfield","id":"001PY00000YZl0bYAD"},{"n":"Brester Seeds","c":"Howells","id":"001PY00001fT5txYAC"},{"n":"Central Valley Ag","c":"York","id":"001Kj00002Uiia4IAB"},{"n":"CHS Brandon - Dixon","c":"Dixon","id":"001PY00000YJhHHYA1"},{"n":"CHS Brandon - Wausa","c":"Wausa","id":"001PY00000YLLtyYAH"},{"n":"CHS Holdrege","c":"Holdrege","id":"001PY00000ceKlXYAU"},{"n":"CHS Holdrege - Alma","c":"","id":"001PY00000ceiKbYAI"},{"n":"CHS Holdrege - Holdrege","c":"Holdrege","id":"001PY00000ce7xwYAA"},{"n":"CHS Holdrege - Kearney","c":"Kearney","id":"001PY00000ce16dYAA"},{"n":"CHS Holdrege - Loomis","c":"Loomis","id":"001PY00000ceVlbYAE"},{"n":"Clay Hills Ag","c":"Richland","id":"001PY00000a6WF6YAM"},{"n":"Clay Hills Ag- Columbus","c":"Columbus","id":"001PY00001gCefdYAC"},{"n":"Clay Hills Ag- Leigh","c":"Leigh","id":"001PY00000a5l0EYAQ"},{"n":"Clay Hills Ag- Richland","c":"Richland","id":"001PY00001gDQCDYA4"},{"n":"Common Sense Ag Solutions","c":"Royal","id":"001PY00001gweECYAY"},{"n":"DC Seed & Chem","c":"Albion","id":"001PY00001fM8tNYAS"},{"n":"Elgin Agronomy - CVA","c":"Elgin","id":"001PY00000YUc4HYAT"},{"n":"Flatwater Ag","c":"Aurora","id":"001PY00001fgGrgYAE"},{"n":"Fullerton - CVA","c":"Fullerton","id":"001PY00000YU8XlYAL"},{"n":"Gresham - CVA","c":"Gresham","id":"001PY00000YUH3GYAX"},{"n":"Hampton Agronomy - CVA","c":"Hampton","id":"001PY00000YTSSKYA5"},{"n":"Hampton Grain/Feed - CVA","c":"Hampton","id":"001PY00000YTrrwYAD"},{"n":"Hartington - CVA","c":"Hartington","id":"001PY00000Ya5btYAB"},{"n":"Henderson Agronomy - CVA","c":"Henderson","id":"001PY00000YU4nSYAT"},{"n":"Herting Precision Ag","c":"Oakland","id":"001PY00001j52EzYAI"},{"n":"Highway 75 Chem","c":"Tekamah","id":"001PY00000XNwzkYAD"},{"n":"Hooper Agronomy - CVA","c":"Hooper","id":"001PY00000YThW8YAL"},{"n":"Hordville - CVA","c":"Hordville","id":"001PY00000YULUzYAP"},{"n":"Humphrey Agronomy & Grain - CVA","c":"Humphrey","id":"001PY00000YTz33YAD"},{"n":"Integrity Ag","c":"Hastings","id":"001PY00000wvtJUYAY"},{"n":"Kerkman Seed","c":"Neligh","id":"001PY00001fhIw6YAE"},{"n":"Knox Ag Aviation","c":"York","id":"001PY00001ibroKYAQ"},{"n":"Maple Creek Seeds","c":"Howells","id":"001PY00001fTcoEYAS"},{"n":"Marquette - CVA","c":"Marquette","id":"001PY00000YUUeeYAH"},{"n":"MidPlains Ag","c":"Elgin","id":"001PY00001gPepnYAC"},{"n":"Monroe Agronomy - CVA","c":"Monroe","id":"001PY00000YTR6DYAX"},{"n":"Mottl Ag","c":"North Bend","id":"001PY00001feacdYAA"},{"n":"Nebraskaland Aviation (Holdrege)","c":"Holdrege","id":"001PY00001irogKYAQ"},{"n":"Newcastle - CVA","c":"Newcastle","id":"001PY00000YZLW6YAP"},{"n":"Next Gen Ag Partners","c":"Elmwood","id":"001PY00001fe6ReYAI"},{"n":"Norder Supply","c":"Bruning","id":"001Kj00002Vk18rIAB"},{"n":"Norder Supply - Aurora","c":"Aurora","id":"001PY00000YPLaLYAX"},{"n":"Norder Supply - Bladen","c":"Bladen","id":"001PY00000YPLvJYAX"},{"n":"Norder Supply - Bruning","c":"Bruning","id":"001PY00000YPM9pYAH"},{"n":"Norder Supply - Cedar Bluffs","c":"Cedar Bluffs","id":"001PY00000YPMo9YAH"},{"n":"Norder Supply - Elwood","c":"Elwood","id":"001PY00000YOTocYAH"},{"n":"Norder Supply - Franklin","c":"Franklin","id":"001PY00000YOkfjYAD"},{"n":"Norder Supply - Fremont","c":"Fremont","id":"001PY00000YOZxCYAX"},{"n":"Norder Supply - Geneva","c":"Geneva","id":"001PY00000YPNkDYAX"},{"n":"Norder Supply - Hebron","c":"Hebron","id":"001PY00000YPNPGYA5"},{"n":"Norder Supply - Juniata","c":"Juniata","id":"001PY00000YP7dvYAD"},{"n":"Norder Supply - Maywood","c":"Maywood","id":"001PY00000YNmzhYAD"},{"n":"Norder Supply - Red Cloud","c":"Red Cloud","id":"001PY00000YP3tbYAD"},{"n":"Norder Supply - Shickley","c":"Shickley","id":"001PY00000YOdKvYAL"},{"n":"Norder Supply - Wayne","c":"Wayne","id":"001PY00000YOqGsYAL"},{"n":"Norder Supply- Blue Hill","c":"Blue Hill","id":"001PY00000YP9xOYAT"},{"n":"Norder Supply- Callaway","c":"Callaway","id":"001PY00000YPMY1YAP"},{"n":"Nutrien - Central Nebraska Divison","c":"Kearney","id":"001PY00000dWuFVYA0"},{"n":"Nutrien- Alma","c":"Alma","id":"001PY00000YLrH4YAL"},{"n":"Nutrien- Arapahoe","c":"Arapahoe","id":"001PY00000YLIzjYAH"},{"n":"Nutrien- Chester","c":"Chester","id":"001PY00000YLeqEYAT"},{"n":"Nutrien- Coleridge","c":"Coleridge","id":"001PY00000YLmVyYAL"},{"n":"Nutrien- Davenport/Edgar","c":"Davenport","id":"001PY00000YLhxrYAD"},{"n":"Nutrien- Deshler","c":"Deshler","id":"001PY00000YKrvMYAT"},{"n":"Nutrien- Elwood","c":"Elwood","id":"001PY00000YLC4dYAH"},{"n":"Nutrien- Fairbury","c":"Fairbury","id":"001PY00000YLoRGYA1"},{"n":"Nutrien- Fairmont","c":"Fairmont","id":"001PY00000YLopRYAT"},{"n":"Nutrien- Heartwell/Hastings","c":"Heartwell","id":"001PY00000YLnWqYAL"},{"n":"Nutrien- Holdrege","c":"Holdrege","id":"001PY00000YL20DYAT"},{"n":"Nutrien- Johnson","c":"Johnson","id":"001PY00000YLhmVYAT"},{"n":"Nutrien- Kearney","c":"Kearney","id":"001PY00000YLkAoYAL"},{"n":"Nutrien- Oxford","c":"Oxford","id":"001PY00000tVhqvYAC"},{"n":"Nutrien-Ravenna","c":"Ravenna","id":"001PY00000YLl5IYAT"},{"n":"Nutrien-Superior","c":"Superior","id":"001PY00000YLKhyYAH"},{"n":"Oakland East Hub - CVA","c":"Oakland","id":"001PY00000YZLB1YAP"},{"n":"Oneill - CVA","c":"O'Neill","id":"001PY00000YZZx9YAH"},{"n":"Plum Creek Ag Services","c":"Seward","id":"001PY00001fSgpLYAS"},{"n":"Polk - CVA","c":"Polk","id":"001PY00000YUAwAYAX"},{"n":"Rawhide Chemoil","c":"Fremont","id":"001PY00000vBMioYAG"},{"n":"Rising City - CVA","c":"Rising City","id":"001PY00000YUWAAYA5"},{"n":"Romshek Seeds","c":"Bellwood","id":"001PY00001jON5xYAG"},{"n":"Royal - CVA","c":"Orchard","id":"001PY00000YZh52YAD"},{"n":"Ruskamp Seeds Inc","c":"Beemer","id":"001PY00001i9yOCYAY"},{"n":"Sagehorn Seed","c":"Nickerson","id":"001PY00001fdxzTYAQ"},{"n":"Sass Seeds","c":"Kennard","id":"001PY00001feUNUYA2"},{"n":"Schram Seeds","c":"Springfield","id":"001PY00001fTwV8YAK"},{"n":"Schuyler COOP","c":"Schuyler","id":"001PY00001MbnHmYAJ"},{"n":"Schuyler COOP- Richland","c":"Richland","id":"001PY00001Nz9s5YAB"},{"n":"Schuyler COOP- Schuyler","c":"Schuyler","id":"001PY00001Nz1WRYAZ"},{"n":"Shelby - CVA","c":"Shelby","id":"001PY00000YTi0kYAD"},{"n":"South Sioux City - CVA","c":"South Sioux City","id":"001PY00000YZWuTYAX"},{"n":"St. Edward - CVA","c":"St. Edward","id":"001PY00000YUZZRYA5"},{"n":"Stockham - CVA","c":"Aurora","id":"001PY00000YTVQ9YAP"},{"n":"Stromsburg - CVA","c":"Stromsburg","id":"001PY00000YTiYdYAL"},{"n":"Tall Pine Ag","c":"Hardy","id":"001PY00001fhMwVYAU"},{"n":"Tamora - CVA","c":"Seward","id":"001PY00000YUBlmYAH"},{"n":"Tamora - CVA","c":"Tamora","id":"001PY00001wjxlHYAQ"},{"n":"Tekamah - CVA","c":"Tekamah","id":"001PY00000YZfclYAD"},{"n":"Tilden - CVA","c":"Tilden","id":"001PY00000YUXMMYA5"},{"n":"Treadway Ag","c":"Ashland","id":"001PY00001fU0AbYAK"},{"n":"Tri County Ag","c":"Schuyler","id":"001PY00001fTjEfYAK"},{"n":"Ulysses - CVA","c":"Ulysses","id":"001PY00000YTvKYYA1"},{"n":"Utica - CVA","c":"Utica","id":"001PY00000YTJdaYAH"},{"n":"Vrbka Ag Solutions","c":"Shelby","id":"001PY00001ffHuWYAU"},{"n":"Waco Agronomy - CVA","c":"Waco","id":"001PY00000YTXdDYAX"},{"n":"Waco Grain - CVA","c":"Waco","id":"001PY00000YUB2ZYAX"},{"n":"Wakefield - CVA","c":"Wakefield","id":"001PY00000YZSh6YAH"},{"n":"West Point - CVA","c":"West Point","id":"001PY00000YU1g1YAD"},{"n":"Wieseler Ag Technologies","c":"Creston","id":"001PY00001XLtduYAD"},{"n":"Wisner - CVA","c":"Wisner","id":"001PY00000YTffWYAT"},{"n":"York East - CVA","c":"York","id":"001PY00000YTjT8YAL"}];
+        var NO_PREF = "No preference";
+        var combo = document.getElementById("dealer-combo");
+        var input = document.getElementById("dealer-search");
+        var list = document.getElementById("dealer-list");
+        var toggle = combo.querySelector(".combo-toggle");
+        var hidden = document.getElementById("00NPY00000YFPQk");
+        var selectedLabel = NO_PREF;
+        var items = [];
+        var active = -1;
+
+        function label(d) { return d.c ? d.n + " (" + d.c + ")" : d.n; }
+        function esc(s) { return s.replace(/[&<>"]/g, function (ch) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]; }); }
+
+        function render(query) {
+          var words = (query || "").toLowerCase().split(/\s+/).filter(Boolean);
+          var matches = DEALERS.filter(function (d) {
+            var hay = (d.n + " " + d.c).toLowerCase();
+            return words.every(function (w) { return hay.indexOf(w) > -1; });
+          });
+          items = [{ id: "", label: NO_PREF, noPref: true }].concat(matches.map(function (d) {
+            return { id: d.id, label: label(d), d: d };
+          }));
+          var html = items.map(function (it, i) {
+            var inner = it.noPref ? esc(it.label)
+              : esc(it.d.n) + (it.d.c ? ' <span class="city">&middot; ' + esc(it.d.c) + "</span>" : "");
+            return '<li role="option" data-i="' + i + '"' + (it.noPref ? ' class="no-pref"' : "") + ">" + inner + "</li>";
+          }).join("");
+          if (!matches.length) html += '<li class="empty">No dealers match "' + esc(query) + '"</li>';
+          list.innerHTML = html;
+          setActive(-1);
+        }
+        function setActive(i) {
+          active = i;
+          [].forEach.call(list.querySelectorAll("li[data-i]"), function (li) {
+            li.classList.toggle("active", +li.getAttribute("data-i") === i);
+          });
+          var el = list.querySelector('li[data-i="' + i + '"]');
+          if (el) el.scrollIntoView({ block: "nearest" });
+        }
+        function open(showAll) {
+          render(showAll ? "" : input.value);
+          combo.classList.add("open");
+          input.setAttribute("aria-expanded", "true");
+        }
+        function close() {
+          combo.classList.remove("open");
+          input.setAttribute("aria-expanded", "false");
+          input.value = selectedLabel; // revert unfinished typing to the last real choice
+        }
+        function choose(i) {
+          var it = items[i];
+          if (!it) return;
+          hidden.value = it.id;
+          selectedLabel = it.label;
+          input.value = it.label;
+          combo.classList.remove("open");
+          input.setAttribute("aria-expanded", "false");
+        }
+
+        input.addEventListener("focus", function () { input.select(); open(true); });
+        input.addEventListener("input", function () { open(false); });
+        input.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowDown") { e.preventDefault(); if (!combo.classList.contains("open")) open(true); setActive(Math.min(active + 1, items.length - 1)); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); setActive(Math.max(active - 1, 0)); }
+          else if (e.key === "Enter") { if (combo.classList.contains("open")) { e.preventDefault(); choose(active > -1 ? active : (items.length > 1 && input.value.trim() ? 1 : 0)); } }
+          else if (e.key === "Escape") { close(); }
+        });
+        list.addEventListener("mousedown", function (e) {
+          var li = e.target.closest("li[data-i]");
+          if (li) { e.preventDefault(); choose(+li.getAttribute("data-i")); }
+        });
+        toggle.addEventListener("mousedown", function (e) {
+          e.preventDefault();
+          if (combo.classList.contains("open")) close(); else { input.focus(); }
+        });
+        input.addEventListener("blur", close);
+
+        hidden.value = "";
+      })();
+    </script>
   </body>
 </html>
